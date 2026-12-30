@@ -401,6 +401,17 @@
         0%, 100% { transform: rotate(-6deg) scale(1); }
         50% { transform: rotate(6deg) scale(1.15); }
       }
+      #landing-demo-note {
+        margin: 0 0 18px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #landing-demo-note a {
+        color: #d98c4f;
+      }
+      #landing section[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -464,6 +475,12 @@
             </button>
           </div>
         </section>
+
+        <p id="landing-demo-note" hidden>
+          Raise your hand to play your own puppet. The talking AI puppet is off in this online demo
+          because it needs a server. To run it free on your computer, see the
+          <a href="https://github.com/NmaaAlhawary/virtual-puppet-theater#readme">instructions</a>.
+        </p>
 
         <button id="landing-start" type="button" disabled>Start the show</button>
       </div>

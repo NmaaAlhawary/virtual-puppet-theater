@@ -52,7 +52,29 @@ runs in WASM on your CPU every frame, and Three.js renders the stage
 at 60 fps on the GPU. A reasonably modern machine handles it
 comfortably; older or low-power hardware will lag.
 
-## Run it
+## About this fork
+
+Forked from [rhmoller/virtual-puppet-theater](https://github.com/rhmoller/virtual-puppet-theater),
+the original project by its author. This fork adds a free local AI option and an online demo.
+
+**Online demo:** https://nmaaalhawary.github.io/virtual-puppet-theater/ (your hand puppet only)
+
+### Free mode, no API key
+
+Needs [Bun](https://bun.sh) and [Ollama](https://ollama.com). The default model uses about 18 GB
+of memory; set `OLLAMA_MODEL` to try another one.
+
+```sh
+ollama pull gemma4:26b
+bun install
+bun run dev:server:free          # local brain on :3001
+bun run dev                      # vite frontend on :5173
+```
+
+With the local brain running, the online demo can use it too: add `?local` to its address.
+Newly invented props take about a minute in free mode, and the puppet may pause meanwhile.
+
+## Run it with Claude
 
 ```sh
 bun install

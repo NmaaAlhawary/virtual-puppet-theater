@@ -18,12 +18,14 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { ASSET_SPEC_JSON_SCHEMA, type AssetSpec } from "./protocol.ts";
+import { ollamaJson, useOllama } from "./ollama.ts";
 import { SYSTEM_PROMPT } from "./asset-generator-prompt.ts";
 
 const ASSET_MODEL = "claude-opus-4-7";
 
 export class AssetGenerator {
-  private client = new Anthropic();
+  // Created only for the Claude path; the local path needs no API key.
+  private client = useOllama ? null : new Anthropic();
   // Map<descriptionHash, AssetSpec>. In-process — survives across
   // sessions while the server is up. Plenty for the demo.
   private cache = new Map<string, AssetSpec>();
@@ -57,6 +59,20 @@ export class AssetGenerator {
 
     const userPrompt = composeUserPrompt(args);
     try {
+      if (!this.client) {
+        const spec = await ollamaJson(
+          [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+          ASSET_SPEC_JSON_SCHEMA.schema,
+          4000,
+        );
+        if (!validateSpec(spec)) return null;
+        this.cache.set(key, spec);
+        console.log(`[asset-gen] generated "${args.description}" (local, ${spec.parts.length} parts)`);
+        return spec;
+      }
       const response = await this.client.messages.create({
         model: ASSET_MODEL,
         max_tokens: 8000,

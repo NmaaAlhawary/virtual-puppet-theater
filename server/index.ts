@@ -1,5 +1,6 @@
 import type { BrainSize, ClientEvent, ServerEvent } from "./protocol.ts";
 import { AnthropicBackend } from "./llm.ts";
+import { OllamaBackend, OLLAMA_MODEL, useOllama } from "./ollama.ts";
 import { Session } from "./session.ts";
 import { AssetGenerator } from "./asset-generator.ts";
 import { synthesize } from "./tts.ts";
@@ -26,7 +27,7 @@ import {
   }
 }
 
-if (!process.env.ANTHROPIC_API_KEY) {
+if (!useOllama && !process.env.ANTHROPIC_API_KEY) {
   console.error(
     "ANTHROPIC_API_KEY is not set. Export it before starting the server.",
   );
@@ -164,7 +165,9 @@ const server = Bun.serve<SocketData, string>({
         console.log("[ws →]", formatServerEvent(event));
         ws.send(JSON.stringify(event));
       };
-      const llm = new AnthropicBackend(MODEL_FOR_BRAIN[ws.data.brain]);
+      const llm = useOllama
+        ? new OllamaBackend()
+        : new AnthropicBackend(MODEL_FOR_BRAIN[ws.data.brain]);
       // Local dev (clientIpFrom returned the "local" fallback because
       // no Fly / x-forwarded-for headers were present) bypasses the
       // per-session rate gate. The lifetime cap and global daily cap
@@ -249,5 +252,7 @@ function formatServerEvent(event: ServerEvent): string {
 console.log(`[server] listening on http://localhost:${server.port}`);
 console.log(`[server] WS endpoint: ws://localhost:${server.port}/ws`);
 console.log(
-  `[server] models: large=${MODEL_FOR_BRAIN.large}, small=${MODEL_FOR_BRAIN.small}`,
+  useOllama
+    ? `[server] model: ${OLLAMA_MODEL} (local, via Ollama)`
+    : `[server] models: large=${MODEL_FOR_BRAIN.large}, small=${MODEL_FOR_BRAIN.small}`,
 );

@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite --host",
     "dev:server": "bun run --hot server/index.ts",
+    "dev:server:free": "LLM_BACKEND=ollama bun run --hot server/index.ts",
     "build": "tsc && vite build",
+    "build:pages": "tsc && VITE_STATIC_DEMO=1 vite build --base=/virtual-puppet-theater/",
     "preview": "vite preview",
     "test": "bun test",
     "lint": "oxlint",

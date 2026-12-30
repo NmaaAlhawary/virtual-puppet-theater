@@ -7,6 +7,9 @@ export const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
   "http://localhost:5174",
   "http://localhost:5175",
+  "http://localhost:5226",
+  // GitHub Pages demo opened with ?local, talking to a server on this machine.
+  "https://nmaaalhawary.github.io",
 ]);
 
 export const MAX_CONCURRENT_PER_IP = 3;

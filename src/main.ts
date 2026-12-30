@@ -4,6 +4,7 @@ import { StagePuppet } from "./puppet-stage";
 import { Puppet, PUPPET_THEMES } from "./puppet";
 import { Theater } from "./theater";
 import { Brain } from "./brain";
+import { brainUrl, hasBrainServer } from "./static-demo";
 import { drawLandmarks } from "./landmarks";
 import {
   speak,
@@ -312,8 +313,7 @@ showLanding().then(async ({ stream, userPickedVoiceURI, brainSize }) => {
     setSelectedVoice(userPickedVoiceURI);
   }
 
-  const wsProto = location.protocol === "https:" ? "wss" : "ws";
-  const b = new Brain(`${wsProto}://${location.host}/ws?brain=${brainSize}`, {
+  const b = new Brain(brainUrl(brainSize), {
     onAction: (action) => {
       // Embodiment fields (say/emotion/gaze/gesture) go to the AI puppet
       // controller; scene-direction effects go to the SceneController.
@@ -373,11 +373,13 @@ showLanding().then(async ({ stream, userPickedVoiceURI, brainSize }) => {
   });
   brain = b;
 
-  b.start();
-  onVoicesReady(() => {
-    const voices = snapshotVoices();
-    if (voices && voices.length > 0) b.sendVoiceList(voices);
-  });
+  if (hasBrainServer) {
+    b.start();
+    onVoicesReady(() => {
+      const voices = snapshotVoices();
+      if (voices && voices.length > 0) b.sendVoiceList(voices);
+    });
+  }
 
   if (stream) {
     video.srcObject = stream;

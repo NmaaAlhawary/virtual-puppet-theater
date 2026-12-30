@@ -9,6 +9,7 @@
 
 import { onVoicesReady } from "./speech";
 import type { BrainSize } from "../server/protocol.ts";
+import { hasBrainServer } from "./static-demo";
 
 export type LandingResult = {
   stream: MediaStream | null;
@@ -58,6 +59,14 @@ export function showLanding(): Promise<LandingResult> {
     let brainSize: BrainSize = "large";
     let landingRec: MinimalRec | null = null;
     let recRunning = false;
+
+    // No server: speech, voice and brain choices would do nothing.
+    if (!hasBrainServer) {
+      for (const el of [sttBtn, ttsBtn, brainLargeBtn]) {
+        el.closest("section")?.setAttribute("hidden", "");
+      }
+      document.getElementById("landing-demo-note")?.removeAttribute("hidden");
+    }
 
     // ---- Brain size toggle ----
     const setBrain = (next: BrainSize) => {
